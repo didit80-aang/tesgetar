@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- Judul & Ikon untuk PWA (wajib agar bisa di-install) -->
+    <title>Contoh HP Bergetar</title>
+    <link rel="manifest" href="data:application/manifest+json,{'name':'Getar','short_name':'Getar','start_url':'.','display':'standalone','icons':[{'src':'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAsTAAALEwEAmpwYAAAA30lEQVR4nO2WQQqDQAxF56IXaK9Q6MKb9ABd9ALdeINuPN1xJooUK7Q/WRgIPJgkr7nv/dY0TaKUEEJcKc55nue/a+0Ow/BrLaWktcbe+2XLGMBae9sB67o+TdN6mmbGGNu27WNZ2N67IAPee+e9P4qX8EUE+q8kAmvMVTj8HbfAhYSGYJcSnQELGgFGIIK1SMAIJGCNsE4CEIEaYQUEfHCEiwJQxgboyAcHQzAKxjDxwxJehRuDh5VX34LCH1eU4HznFUCQDcgA8iqQMNoAzWHgQBSKgn8CVgFiKb0AF/wIqiKhDC0AAAAASUVORK5CYII=','sizes':'32x32','type':'image/png'}]}">
+    <meta name="theme-color" content="#4CAF50">
+    
+    <style>
+        body {
+            font-family: sans-serif;
+            text-align: center;
+            padding: 20px;
+            background: #f0f0f0;
+        }
+        .container {
+            max-width: 400px;
+            margin: 20px auto;
+            background: white;
+            padding: 30px 20px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        button {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            font-size: 18px;
+            border: none;
+            border-radius: 8px;
+            background: #4CAF50;
+            color: white;
+            cursor: pointer;
+            transition: transform 0.05s ease;
+        }
+        button:active {
+            transform: scale(0.95);
+            background: #388E3C;
+        }
+        .info {
+            font-size: 14px;
+            color: #666;
+            margin-top: 20px;
+        }
+        .status {
+            background: #e0e0e0;
+            padding: 8px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>📳 Uji Getaran HP</h1>
+        <p>Tekan tombol di bawah untuk mencoba</p>
+        
+        <div class="status" id="status">
+            Status: Cek dukungan...
+        </div>
+
+        <button onclick="getarSekali()">
+            ⚡ Getar Sekali (200ms)
+        </button>
+        
+        <button onclick="getarPola()">
+            🔔 Getar Pola SOS (pendek-pendek-panjang)
+        </button>
+        
+        <button onclick="getarPanjang()">
+            📞 Getar Panjang (1 detik)
+        </button>
+        
+        <button onclick="getarBerulang()" id="btnBerulang">
+            🔄 Mulai Getar Berulang
+        </button>
+        
+        <button onclick="hentikanGetar()" style="background:#f44336;">
+            🛑 Hentikan Semua Getaran
+        </button>
+
+        <div class="info">
+            <p><strong>Catatan:</strong></p>
+            <p>✅ Android (Chrome/Edge) = Bisa</p>
+            <p>❌ iPhone (Safari) = Tidak bisa</p>
+            <p>💻 Laptop/PC = Tidak bisa (kecuali ada motor getar)</p>
+        </div>
+    </div>
+
+    <script>
+        // Cek apakah perangkat mendukung getaran
+        function cekDukungan() {
+            const statusEl = document.getElementById('status');
+            if ('vibrate' in navigator) {
+                statusEl.innerHTML = '✅ Status: Perangkat ini MENDUKUNG getaran';
+                statusEl.style.background = '#C8E6C9';
+            } else {
+                statusEl.innerHTML = '❌ Status: Perangkat ini TIDAK mendukung getaran';
+                statusEl.style.background = '#FFCDD2';
+            }
+        }
+
+        // 1. Getar sekali selama 200ms
+        function getarSekali() {
+            if ('vibrate' in navigator) {
+                navigator.vibrate(200); // 200 milidetik
+            } else {
+                alert('Maaf, perangkat Anda tidak mendukung getaran');
+            }
+        }
+
+        // 2. Getar dengan pola khusus (SOS: ... --- ...)
+        function getarPola() {
+            if ('vibrate' in navigator) {
+                // Pola: [getar, jeda, getar, jeda, ...] dalam milidetik
+                // SOS Morse: pendek=100, jeda=100, panjang=300
+                navigator.vibrate([
+                    100, 100, 100, 100, 100, 100, // S: ...
+                    300, 200, 300, 200, 300, 200,  // O: ---
+                    100, 100, 100, 100, 100, 100  // S: ...
+                ]);
+            } else {
+                alert('Maaf, perangkat Anda tidak mendukung getaran');
+            }
+        }
+
+        // 3. Getar panjang 1 detik
+        function getarPanjang() {
+            if ('vibrate' in navigator) {
+                navigator.vibrate(1000); // 1000ms = 1 detik
+            } else {
+                alert('Maaf, perangkat Anda tidak mendukung getaran');
+            }
+        }
+
+        // 4. Getar berulang (toggle on/off)
+        let intervalGetar = null;
+        let sedangBergetar = false;
+
+        function getarBerulang() {
+            if ('vibrate' in navigator) {
+                const btn = document.getElementById('btnBerulang');
+                
+                if (!sedangBergetar) {
+                    // Mulai getar berulang
+                    intervalGetar = setInterval(() => {
+                        navigator.vibrate(100); // getar 100ms setiap 500ms
+                    }, 500);
+                    sedangBergetar = true;
+                    btn.textContent = '⏸️ Hentikan Getar Berulang';
+                    btn.style.background = '#FF9800';
+                } else {
+                    // Hentikan getar berulang
+                    hentikanGetarBerulang();
+                    btn.textContent = '🔄 Mulai Getar Berulang';
+                    btn.style.background = '#4CAF50';
+                }
+            } else {
+                alert('Maaf, perangkat Anda tidak mendukung getaran');
+            }
+        }
+
+        function hentikanGetarBerulang() {
+            if (intervalGetar) {
+                clearInterval(intervalGetar);
+                intervalGetar = null;
+            }
+            navigator.vibrate(0); // set ke 0 untuk hentikan
+            sedangBergetar = false;
+            const btn = document.getElementById('btnBerulang');
+            btn.textContent = '🔄 Mulai Getar Berulang';
+            btn.style.background = '#4CAF50';
+        }
+
+        // 5. Hentikan semua getaran
+        function hentikanGetar() {
+            if ('vibrate' in navigator) {
+                navigator.vibrate(0);
+                hentikanGetarBerulang();
+            }
+        }
+
+        // Hentikan getaran saat halaman ditutup
+        window.addEventListener('beforeunload', () => {
+            if ('vibrate' in navigator) {
+                navigator.vibrate(0);
+            }
+        });
+
+        // Cek dukungan saat halaman dimuat
+        cekDukungan();
+    </script>
+
+</body>
+</html>
